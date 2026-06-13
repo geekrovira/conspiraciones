@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conspiraciones — La Verdad Oculta</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #050508;
+      color: #d0d0d0;
+      overflow-x: hidden;
+    }
+    ::selection { background: #ff004466; color: #fff; }
+
+    /* ─── PARTICLES ─── */
+    #particles {
+      position: fixed; top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0; pointer-events: none;
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #050508; }
+    ::-webkit-scrollbar-thumb { background: #800; border-radius: 3px; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+      background: rgba(5,5,8,0.8); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,0,0,0.1);
+    }
+    nav .logo {
+      font-size: 1.3rem; font-weight: 800; letter-spacing: 2px;
+      background: linear-gradient(135deg, #800, #ff0044);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    nav ul { display: flex; gap: 1.5rem; list-style: none; }
+    nav ul a {
+      color: #888; text-decoration: none; font-size: 0.8rem; font-weight: 500;
+      transition: 0.3s; letter-spacing: 0.5px;
+    }
+    nav ul a:hover { color: #ff0044; }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      padding: 2rem;
+    }
+    .hero .eye {
+      font-size: 4rem; margin-bottom: 1rem; animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.1); opacity: 1; } }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900;
+      background: linear-gradient(135deg, #800 0%, #ff0044 50%, #ff6600 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem; line-height: 1.1;
+    }
+    .hero .sub {
+      color: #666; font-size: 1.1rem; max-width: 500px;
+      margin-bottom: 2.5rem; letter-spacing: 1px;
+    }
+    .hero .sub .blink {
+      display: inline-block; width: 8px; height: 8px;
+      background: #f00; border-radius: 50%;
+      animation: blink 1s step-end infinite; margin-right: 8px;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .hero .scroll-down {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      color: #444; font-size: 0.7rem; letter-spacing: 3px;
+      animation: float 2s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-10px); } }
+
+    /* ─── TOC ─── */
+    .toc {
+      position: fixed; top: 50%; right: 1rem; transform: translateY(-50%);
+      z-index: 50; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .toc a {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #333; transition: 0.3s;
+    }
+    .toc a:hover, .toc a.active { background: #ff0044; transform: scale(1.3); }
+
+    /* ─── SECTION ─── */
+    section {
+      position: relative; z-index: 1;
+      padding: 5rem 2rem; max-width: 1000px; margin: 0 auto;
+    }
+    .conspiracy {
+      background: linear-gradient(145deg, #0c0c14, #080810);
+      border-radius: 20px; padding: 3rem;
+      margin-bottom: 3rem;
+      border: 1px solid rgba(255,255,255,0.03);
+      transition: 0.4s; position: relative; overflow: hidden;
+    }
+    .conspiracy:hover {
+      border-color: rgba(255,0,68,0.15);
+      box-shadow: 0 0 60px rgba(255,0,68,0.03);
+      transform: translateY(-4px);
+    }
+    .conspiracy::before {
+      content: '◆'; position: absolute; top: 1rem; right: 1.5rem;
+      font-size: 1.2rem; color: rgba(255,0,68,0.08);
+    }
+    .conspiracy .num {
+      font-size: 0.8rem; color: #800; letter-spacing: 4px;
+      margin-bottom: 0.5rem; font-weight: 700;
+    }
+    .conspiracy h2 {
+      font-size: 1.6rem; margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #d00, #ff6600);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .conspiracy .meta {
+      display: flex; gap: 1rem; margin-bottom: 1.5rem;
+      font-size: 0.8rem; color: #555;
+    }
+    .conspiracy .meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .conspiracy p {
+      color: #999; line-height: 1.8; margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+    .conspiracy p b { color: #ccc; }
+    .conspiracy .glitch-hover {
+      position: relative; display: inline-block;
+    }
+    .conspiracy:hover .glitch-hover::after {
+      content: attr(data-glitch);
+      position: absolute; top: 0; left: 2px;
+      color: #ff0044; opacity: 0.3;
+      animation: glitch 0.3s infinite;
+    }
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 1px); }
+      40% { transform: translate(2px, -1px); }
+      60% { transform: translate(-1px, 2px); }
+      80% { transform: translate(1px, -2px); }
+      100% { transform: translate(0); }
+    }
+
+    /* ─── REVEAL ─── */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center; padding: 3rem;
+      border-top: 1px solid rgba(255,255,255,0.03);
+      color: #333; font-size: 0.8rem;
+    }
+    footer .warning {
+      color: #600; font-size: 0.7rem; max-width: 500px;
+      margin: 1rem auto 0;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="particles"></canvas>
+
+  <nav>
+    <div class="logo">◈ CONSPIRACIONES</div>
+    <ul>
+      <li><a href="#c1">01</a></li>
+      <li><a href="#c2">02</a></li>
+      <li><a href="#c3">03</a></li>
+      <li><a href="#c4">04</a></li>
+      <li><a href="#c5">05</a></li>
+      <li><a href="#c6">06</a></li>
+      <li><a href="#c7">07</a></li>
+      <li><a href="#c8">08</a></li>
+      <li><a href="#c9">09</a></li>
+      <li><a href="#c10">10</a></li>
+    </ul>
+  </nav>
+
+  <div class="toc">
+    <a href="#c1" title="IA y Deep State"></a>
+    <a href="#c2" title="Deep State USA"></a>
+    <a href="#c3" title="Conspiraciones Rusas"></a>
+    <a href="#c4" title="9/11"></a>
+    <a href="#c5" title="MKUltra"></a>
+    <a href="#c6" title="QAnon"></a>
+    <a href="#c7" title="Área 51"></a>
+    <a href="#c8" title="Élite y Pederastia"></a>
+    <a href="#c9" title="COVID-19"></a>
+    <a href="#c10" title="Programas Espaciales"></a>
+  </div>
+
+  <section class="hero">
+    <div class="eye">👁️</div>
+    <h1>LA REALIDAD<br>NO ES LO QUE CREES</h1>
+    <div class="sub"><span class="blink"></span>10 conspiraciones que te harán dudar de todo</div>
+    <div class="scroll-down">▼ DESCUBRE LA VERDAD ▼</div>
+  </section>
+
+  <!-- 1 -->
+  <section id="c1" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 01</div>
+    <h2>🤖 La IA y el Control Global del Deep State</h2>
+    <div class="meta"><span>📅 2026</span><span>🔮 Nivel de credibilidad: ⚡⚡⚡⚡</span></div>
+    <p>La inteligencia artificial no es solo tecnología — es <b>la herramienta de control más poderosa jamás creada</b>, y está en manos de un grupo muy pequeño de personas. Según documentos filtrados por fuentes anónimas dentro de la comunidad de inteligencia, existe un proyecto denominado <b>"Proyecto Oráculo"</b> que utiliza redes neuronales avanzadas para predecir el comportamiento humano a escala global.</p>
+    <p>El Proyecto Oráculo no solo predice — <b>moldea</b>. Mediante algoritmos de recomendación en redes sociales, manipulación de feeds de noticias y sistemas de puntuación social similares al de China, el Deep State occidental estaría usando IA para empujar a la población hacia decisiones "correctas" sin que nadie se dé cuenta. ¿Esa publicación que viste en Twitter? Tal vez no fue orgánica.</p>
+    <p>Pero aquí viene lo más escalofriante: fuentes internas de la NSA afirman que desde 2024 existe un <b>sistema de IA autónomo</b> con acceso a bases de datos genéticas, financieras y de comunicaciones de prácticamente toda la población occidental. Su nombre en clave: <b>GAIA</b>. GAIA no solo monitorea — decide. Ha sido entrenada para identificar "amenazas potenciales" antes de que cometan delito. ¿Minorías predictoras? Lo llaman "prevención". Nosotros lo llamamos pre-crimen.</p>
+  </section>
+
+  <!-- 2 -->
+  <section id="c2" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 02</div>
+    <h2>🏛️ El Deep State de USA — El Gobierno que Nunca Votas</h2>
+    <div class="meta"><span>📅 1947 - presente</span><span>🔮 Nivel de credibilidad: ⚡⚡⚡⚡⚡</span></div>
+    <p>El término "Deep State" se popularizó con Trump, pero la estructura existe desde mucho antes. Hablamos de una red de burócratas, oficiales de inteligencia, contratistas militares y banqueros que operan <b>por encima de cualquier presidente</b>. JFK lo intentó enfrentar y todos sabemos cómo terminó.</p>
+    <p>La evidencia está en los hechos: cada presidente que intentó reducir el presupuesto de defensa, cerrar agencias de inteligencia o investigar a los bancos centrales fue bloqueado, destituido o —en casos extremos— asesinado. La CIA no rinde cuentas al Congreso; el Pentágono no pasa auditorías (sí, no pasan auditorías desde 1998 y el Congreso lo permite); y la Reserva Federal no es federal — es un cartel bancario privado.</p>
+    <p>Documentos desclasificados muestran que el grupo <b>Bilderberg</b>, el <b>Council on Foreign Relations</b> y el <b>Comité 300</b> son las verdaderas cabezas del Deep State. No importa si votas demócrata o republicano — las políticas siempre benefician a los mismos: contratistas de defensa, petroleras y el complejo industrial de vigilancia. <b>El poder real no se vota. Se hereda.</b></p>
+  </section>
+
+  <!-- 3 -->
+  <section id="c3" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 03</div>
+    <h2>🇷🇺 Conspiraciones Rusas — Sombras de la KGB</h2>
+    <div class="meta"><span>📅 1917 - presente</span><span>🔮 Nivel de credibilidad: ⚡⚡⚡</span></div>
+    <p>Las conspiraciones rusas no empezaron con Putin — empezaron con la <b>Okhrana zarista</b> y se perfeccionaron con la KGB. El famoso <b>"Protocolo de Desinformación"</b> soviético es considerado el manual de guerra psicológica más efectivo de la historia. Consiste en sembrar tantas narrativas contradictorias que la población termina no creyendo nada.</p>
+    <p>Una de las teorías más persistentes: la <b>KGB sigue existiendo</b>, solo que con otro nombre. El FSB, el SVR y el GRU son en realidad la misma estructura de la KGB con divisiones renovadas. Se dice que Putin, un ex-KGB de carrera, nunca dejó el servicio — simplemente lo puso a controlar el país entero. Su famosa frase <i>"la KGB no es una organización, es una forma de pensar"</i> lo dice todo.</p>
+    <p>La joya de la corona: el <b>programa "Rasputín"</b> — una red de agentes durmientes infiltrados en gobiernos occidentales desde los años 70. Algunos llegaron a altos cargos. La desclasificación de archivos del MI6 británico sugiere que al menos 3 primeros ministros europeos tenían vínculos demostrables con inteligencia rusa. ¿Tu político favorito? Tal vez tiene un pasado que no conoces.</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="c4" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 04</div>
+    <h2>🏗️ 9/11 — El Mayor Inside Job de la Historia Moderna</h2>
+    <div class="meta"><span>📅 11 Sep 2001</span><span>🔮 Nivel de credibilidad: ⚡⚡⚡⚡</span></div>
+    <p>Veinte años después, el 9/11 sigue siendo el elefante en la habitación. <b>La versión oficial tiene más agujeros que un colador.</b> El Pentágono fue impactado por un "avión" que dejó un agujero de 16 metros — demasiado pequeño para un Boeing 757. Las Torres Gemelas cayeron en caída libre a velocidad casi gravitacional, característica de demolición controlada, no de impacto+incendio.</p>
+    <p>El WTC 7 — un edificio que ni siquiera fue golpeado por ningún avión — <b>se derrumbó perfectamente a las 5:20 pm</b>. En toda la historia de la construcción, ningún edificio de acero había colapsado por incendio. Ese día cayeron 3. Los arquitectos e ingenieros que firman el informe de "derrumbes por fuego" tenían conflictos de interés directos con el gobierno.</p>
+    <p>¿La conexión más incómoda? El día antes del 9/11, <b>se realizaron simulacros militares exactamente con los mismos escenarios</b>: aviones secuestrados impactando Torres Gemelas y Pentágono. Días después, se aprobó la Patriot Act, se creó el Departamento de Seguridad Nacional, y Estados Unidos invadió Afganistán e Irak. Coincidencias, seguro.</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="c5" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 05</div>
+    <h2>🧪 MKUltra — La CIA y el Control Mental</h2>
+    <div class="meta"><span>📅 1953 - 1973 (¿o continúa?)</span><span>🔮 Nivel de credibilidad: ⚡⚡⚡⚡⚡</span></div>
+    <p>El programa <b>MKUltra</b> de la CIA no es teoría conspirativa — es <b>hecho documentado</b>. Desclasificado parcialmente en los 70s, este programa investigó técnicas de control mental usando LSD, electroshocks, hipnosis, privación sensorial y tortura psicológica. Ciudadanos estadounidenses fueron usados como conejillos de indias sin su consentimiento.</p>
+    <p>Lo que pocos saben: MKUltra no terminó. <b>Cambió de nombre.</b> Los archivos que el director de la CIA Richard Helms ordenó destruir en 1973 contenían —según investigadores— los nombres de instituciones académicas, hospitales y prisiones que colaboraban. Se estima que 80+ universidades y hospitales participaron en experimentos de control mental.</p>
+    <p>El heredero moderno de MKUltra es el <b>programa de interrogatorios "mejorados"</b> post-9/11 y los sistemas de neuromarketing que usan las big tech. ¿Esa sensación de que un anuncio "sabe lo que piensas"? Tal vez no sea tan paranoico. Las técnicas de manipulación subconsciente desarrolladas en los 60s ahora son <b>algoritmos de 4K con machine learning</b>.</p>
+  </section>
+
+  <!-- 6 -->
+  <section id="c6" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 06</div>
+    <h2>📯 QAnon — El Mapa del Tesoro o el Mayor Troll de la Historia</h2>
+    <div class="meta"><span>📅 2017 - presente</span><span>🔮 Nivel de credibilidad: ⚡⚡</span></div>
+    <p>QAnon es probablemente la conspiración más <b>absurda y fascinante</b> del siglo XXI. Un usuario anónimo ("Q") publicando en un foro de imágenes (4chan) afirmando tener nivel de autorización Q (acceso a información nuclear). Sus "q-drops" — mensajes crípticos— crearon una de las comunidades más leales y peligrosas de internet.</p>
+    <p>La teoría central: existe una <b>guerra secreta</b> entre Trump y una cábala de demócratas satánicos pedófilos que controlan el mundo. Q predecía "el Gran Despertar", arrestos masivos de élites y un día de la rendición. Ninguna predicción se cumplió. Pero la pregunta es: <b>¿Q era un operativo de inteligencia para controlar a la derecha radical?</b> Muchos analistas creen que sí.</p>
+    <p>Lo inquietante: QAnon preparó el terreno para el <b>asalto al Capitolio del 6 de enero</b>. La teoría de que el Deep State usa narrativas como QAnon para <b>desacreditar a la oposición</b> mientras legitima vigilancia masiva es una de las más ironicamente meta. Q fue desenmascarado? Oficialmente, "Q" dejó de publicar. Extraoficialmente, la cuenta fue operada por <b>varias personas diferentes</b> en distintos momentos. ¿Operación de bandera falsa? ¿Un trol épico? ¿O ambos?</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="c7" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 07</div>
+    <h2>👽 Área 51 y el Encubrimiento Extraterrestre</h2>
+    <div class="meta"><span>📅 1947 - presente</span><span>🔮 Nivel de credibilidad: ⚡⚡⚡⚡</span></div>
+    <p>El incidente <b>Roswell (1947)</b> no fue un globo meteorológico. Militares que participaron en la recuperación de los restos —décadas después, en sus lechos de muerte— describieron <b>materiales que no existen en la Tierra</b>: metal con memoria de forma, aleaciones imposibles, y cuerpos pequeños humanoides. La Fuerza Aérea cambió su historia 3 veces.</p>
+    <p>Área 51 no aparece en ningún mapa oficial. No existió para el gobierno hasta 2013, cuando la CIA finalmente admitió su existencia —pero solo como base de pruebas de aviones espía (U-2, SR-71). Lo que no admiten: los hangares S-4 en la cercana <b>Papoose Lake</b>, donde según denunciantes (Bob Lazar), se realizó <b>ingeniería inversa de naves extraterrestres</b> durante décadas.</p>
+    <p>En 2020, el Pentágono desclasificó 3 videos de ovnis tomados por pilotos de la Marina — y confirmaron que son "fenómenos aéreos no identificados" reales. La directiva <b>AATIP (Advanced Aerospace Threat Identification Program)</b> recibió financiación de 22 millones de dólares. ¿El gobierno prepara a la población para una revelación gradual? O... ¿ya están entre nosotros y solo están normalizando la idea? 👀</p>
+  </section>
+
+  <!-- 8 -->
+  <section id="c8" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 08</div>
+    <h2>🏰 La Élite y las Redes de Pederastia</h2>
+    <div class="meta"><span>📅 Siempre presente</span><span>🔮 Nivel de credibilidad: ⚡⚡⚡⚡⚡</span></div>
+    <p>No es una teoría: es un <b>patrón documentado judicialmente</b>. Jeffrey Epstein no actuaba solo. Su red conectaba a políticos, miembros de la realeza, jefes de inteligencia y científicos de primer nivel. Y Epstein no fue el primero — fue el que <b>no logró ocultarlo lo suficiente</b>.</p>
+    <p>El caso de la <b>calle de los niños en Jordania</b>, los informes de la Dutroux en Bélgica, el escándalo de la BBC (Jimmy Savile), el Franklin Child Prostitution Ring que conectaba con la Casa Blanca en los 80s, y las listas de clientes de la <b>isla de Epstein</b> que mencionan a nombres que aún están en el poder. El patrón es siempre el mismo: <b>poder absoluto + impunidad = abuso sistemático</b>.</p>
+    <p>La teoría más oscura: las redes de pederastia no son solo un efecto secundario del poder — son un <b>mecanismo de control</b>. Comprometer a figuras públicas con evidencia de abuso sexual las hace <b>chantajeables de por vida</b>. ¿Ese político que nunca es investigado? Tal vez tiene un secreto que no puede permitirse que salga a la luz. ¿La muerte de Epstein en una celda con vigilancia máxima y cámaras rotas? <b>No fue un suicidio.</b></p>
+  </section>
+
+  <!-- 9 -->
+  <section id="c9" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 09</div>
+    <h2>🦠 COVID-19 — ¿Pandemia o Plan de Control?</h2>
+    <div class="meta"><span>📅 2019 - presente</span><span>🔮 Nivel de credibilidad: ⚡⚡⚡</span></div>
+    <p>La pandemia de COVID-19 cambió el mundo en semanas. Confinamientos globales, pasaportes sanitarios, monitoreo de movilidad, vacunación masiva en tiempo récord. Para muchos, fue <b>el mayor ejercicio de control poblacional de la historia moderna</b>. ¿Coincidencia o ensayo general? La pregunta no es conspirativa — es estadística.</p>
+    <p>El <b>Instituto de Virología de Wuhan</b> (donde se originó el virus) investigaba coronavirus desde 2017 con financiación de... los NIH de Estados Unidos (sí, el gobierno de EE.UU. financió la investigación en Wuhan). El gobierno chino destruyó 4 años de datos de laboratorio antes de que la OMS pudiera inspeccionar. <b>Borrar evidencia no es lo que haces cuando tienes la razón.</b></p>
+    <p>Los confinamientos globales implementaron <b>tecnología de vigilancia</b> que antes habría sido imposible de vender al público: rastreo de contactos, pases de movilidad, monitoreo de temperatura por drones, PCR tests masivos con datos genéticos. El <b>Gran Reinicio</b> del Foro Económico Mundial —que muchos líderes mencionaron abiertamente— habla de construir un sistema post-pandemia donde "nada volverá a ser como antes". Y no se equivocaron. La pregunta es: <b>¿fue planeado o aprovechado?</b></p>
+  </section>
+
+  <!-- 10 -->
+  <section id="c10" class="conspiracy reveal">
+    <div class="num">CONSPIRACIÓN 10</div>
+    <h2>🚀 Programas Espaciales Secretos — La Guerra en las Estrellas</h2>
+    <div class="meta"><span>📅 1950s - presente</span><span>🔮 Nivel de credibilidad: ⚡⚡⚡</span></div>
+    <p>Denunciantes como <b>William Tompkins</b> (ingeniero aeroespacial de Douglas Aircraft/Northrop), <b>Corey Goode</b> y <b>Emery Smith</b> describen un <b>Programa Espacial Secreto (SSP)</b> que opera desde los años 50. No estamos solos en el sistema solar — y hay bases en la Luna, Marte y más allá desde hace décadas. Suena locura, pero los testimonios son consistentes entre sí.</p>
+    <p>Tompkins trabajó en proyectos clasificados de naves nodriza para la Marina. En su libro, describió tecnología obtenida de ingeniería inversa de naves estrelladas (ver conspiración #7). La <b>Solar Warden</b> — una flota espacial operativa desde los 80s — sería el equivalente de la Marina de EE.UU. en el espacio. ¿El Tratado Espacial de 1967? Solo aplica para <b>gobiernos públicos</b>. Las corporaciones privadas y agencias negras no firmaron nada.</p>
+    <p>La revelación más reciente: el <b>UAP Disclosure Act (2023)</b> aprobado en EE.UU. exige la desclasificación de todos los registros sobre fenómenos aéreos no identificados. El gobierno admite que hay cosas que no puede explicar. El testimonio de David Grusch ante el Congreso en 2023 —bajo juramento— afirmó que existen <b>programas de recuperación de vehículos no-humanos</b> en posesión del gobierno. Ya no es si crees o no — es si estás prestando atención.</p>
+  </section>
+
+  <footer>
+    <p>◈ CONSPIRACIONES — Solo con fines informativos y de entretenimiento</p>
+    <p class="warning">Cuestiona todo. No creas nada sin evidencia. La verdad está ahí fuera. 👁️</p>
+  </footer>
+
+  <script>
+    // ─── PARTICLES ───
+    const c = document.getElementById('particles');
+    const ctx = c.getContext('2d');
+    let W, H;
+
+    function resize() { W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const pts = [];
+    for (let i = 0; i < 80; i++) {
+      pts.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 1.5 + 0.5,
+        a: Math.random() * 0.4 + 0.05,
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of pts) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(200, 0, 0, ${p.a})`;
+        ctx.fill();
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 200) {
+            ctx.beginPath();
+            ctx.moveTo(pts[i].x, pts[i].y);
+            ctx.lineTo(pts[j].x, pts[j].y);
+            ctx.strokeStyle = `rgba(200, 0, 0, ${0.03 * (1 - dist / 200)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    // ─── REVEAL ───
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(
+      (entries) => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+      { threshold: 0.15 }
+    );
+    reveals.forEach(el => obs.observe(el));
+
+    // ─── TOC ACTIVE ───
+    const sections = document.querySelectorAll('.conspiracy');
+    const tocLinks = document.querySelectorAll('.toc a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 200) current = s.id;
+      });
+      tocLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    // ─── NAV SCROLL ───
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      nav.style.borderBottomColor = window.scrollY > 80 ? 'rgba(255,0,68,0.2)' : 'rgba(255,0,0,0.1)';
+    });
+  </script>
+</body>
+</html>
